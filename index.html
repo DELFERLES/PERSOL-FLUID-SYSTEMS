@@ -636,7 +636,7 @@ function importJson() {
 }
 function calcSeg(name, len, hole, pipe, mw, pv, yp, gpm) {
   if (len <= 0 || hole <= pipe) {
-    return { name, geom: ${hole.toFixed(2)} / ${pipe.toFixed(2)}, len: 0, vel: 0, reg: 'L', dp: 0 };
+    return { name, geom: `${hole.toFixed(2)} / ${pipe.toFixed(2)}`, len: 0, vel: 0, reg: 'L', dp: 0 };
   }
   const vel = (24.5 * gpm) / (hole * hole - pipe * pipe); // ft/min
   const dh = hole - pipe; // in
@@ -653,7 +653,7 @@ function calcSeg(name, len, hole, pipe, mw, pv, yp, gpm) {
   const dpTurb = (Math.pow(mw, 0.75) * Math.pow(vel, 1.75) * Math.pow(pv, 0.25) * len) / (1200000 * Math.pow(dh, 1.25));
 
   const dp = reg === 'T' ? dpTurb : dpLam;
-  return { name, geom: ${hole.toFixed(2)} / ${pipe.toFixed(2)}, len, vel, reg, dp };
+  return { name, geom: `${hole.toFixed(2)} / ${pipe.toFixed(2)}`, len, vel, reg, dp };
 }
 function recalc() {
   ['mw','pv','yp','gpm','md','tvd','wash'].forEach(id => state[id] = parseFloat(document.getElementById(id).value) || 0);
