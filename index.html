@@ -884,8 +884,8 @@ function calcPrepAndPills() {
   const sumPill = pp115 + pp70 + pp40;
   const validPillPct = Math.abs(sumPill - 100) < 0.01;
   const pillStatus = document.getElementById('pillPctStatus');
-  pillStatus.textContent = Total: ${sumPill.toFixed(0)}%;
-  pillStatus.className = mono ${validPillPct ? 'ok-txt' : 'warn-txt'};
+  pillStatus.textContent = `Total: ${sumPill.toFixed(0)}%`;
+  pillStatus.className = `mono ${validPillPct ? 'ok-txt' : 'warn-txt'}`;
 
   const pillTotalEl = document.getElementById('pillTotalSacos');
   let totalSacosPill = null;
@@ -897,7 +897,7 @@ function calcPrepAndPills() {
     pillTotalEl.className = 'mono err-txt';
   } else {
     totalSacosPill = (945 * pillDp * pillVol) / ((22.5 - pillPf) * pillPres);
-    pillTotalEl.textContent = ${totalSacosPill.toFixed(1)} sacos;
+    pillTotalEl.textContent = `${totalSacosPill.toFixed(1)} sacos`;
     pillTotalEl.className = 'mono amber-txt';
   }
 
