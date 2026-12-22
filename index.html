@@ -850,23 +850,23 @@ function calcPrepAndPills() {
     outCaco3Total.className = 'mono err-txt';
   } else {
     totalSacosCaco3 = (945 * dP * vol) / ((22.5 - pf) * caco3Pres);
-    outCaco3Total.textContent = ${totalSacosCaco3.toFixed(1)} sacos;
+    outCaco3Total.textContent = `${totalSacosCaco3.toFixed(1)} sacos`;
     outCaco3Total.className = 'mono cyan-txt';
   }
 
   renderGranRows('prepCaco3Body', totalSacosCaco3, caco3Pres, { p115, p70, p40 }, Boolean(caco3Pres), validPrepPct);
 
   CHEM_PRODUCTS.forEach((p, i) => {
-    const conc = Math.max(0, Number(document.querySelector([data-chem-conc="${i}"])?.value) || 0);
-    const presRaw = document.querySelector([data-chem-pres="${i}"])?.value;
+    const conc = Math.max(0, Number(document.querySelector(`[data-chem-conc="${i}"]`)?.value) || 0);
+    const presRaw = document.querySelector(`[data-chem-pres="${i}"]`)?.value;
     const pres = presRaw === '' ? null : Number(presRaw);
-    const out = document.getElementById(chemOut_${i});
+    const out = document.getElementById(`chemOut_${i}`);
     if (!out) return;
     if (!pres || pres <= 0) {
       out.textContent = '—';
       out.className = 'mono err-txt';
     } else {
-      out.textContent = ${((conc * vol) / pres).toFixed(2)} ${p.unit};
+      out.textContent = `${((conc * vol) / pres).toFixed(2)} ${p.unit}`;
       out.className = 'mono';
     }
   });
