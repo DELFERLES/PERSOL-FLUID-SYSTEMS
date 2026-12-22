@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluidos de Perforación</title>
+  <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%230b1220"/><path d="M32 14v36M18 28l14-14 14 14" stroke="%23f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #152036;
+      --border: #25344f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dark: #065f46;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --green: #059669;
+      --green-dark: #047857;
+      --green-bg: rgba(5, 150, 105, 0.12);
+      --cyan: #0284c7;
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --red: #e11d48;
+      --red-bg: rgba(225, 29, 72, 0.12);
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: grid; place-items: center; color: var(--amber); font-size: 1.6rem; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.35; }
+
+    .top-actions { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    button.pill-btn { flex: 1; }
+    button.icon-btn { width: 44px; height: 44px; padding: 0; flex-shrink: 0; }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      position: relative;
+    }
+    .kpi.amber-card { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(180deg, var(--amber-bg), var(--surface)); }
+    .kpi .k-label { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+    .kpi.amber-card .k-label { color: var(--amber); }
+    .kpi .k-val { font-size: 1.75rem; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi .k-val span { font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .kpi .k-val.amber-txt { color: var(--amber); }
+    .kpi .k-val.cyan-txt { color: var(--cyan); }
+    .kpi .k-val.green-txt { color: var(--green); }
+    .dot { width: 11px; height: 11px; border-radius: 999px; position: absolute; top: 16px; right: 16px; background: var(--red); }
+    .dot.ok { background: var(--green); }
+    .dot.warn { background: var(--amber); }
+
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mode-btn {
+      flex-direction: column;
+      padding: 14px 12px;
+      border-radius: 16px;
+      min-height: 92px;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .mode-btn.active-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .safe-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--green-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .safe-banner strong { display: block; color: var(--green); font-size: 0.98rem; margin-bottom: 3px; }
+    .safe-banner span { color: var(--text); font-size: 0.88rem; line-height: 1.35; display: block; }
+    .link-btn {
+      background: transparent; border: none; color: var(--cyan);
+      text-decoration: underline; padding: 4px; font-size: 0.92rem; flex-shrink: 0;
+    }
+
+    .sec-title {
+      display: flex; gap: 10px; align-items: flex-start;
+      font-size: 1rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    .sec-title::before {
+      content: ""; width: 4px; height: 22px; border-radius: 999px; background: var(--green); flex-shrink: 0; margin-top: 1px;
+    }
+    .sec-title.amber::before { background: var(--amber); }
+    .sec-title.cyan::before { background: var(--cyan); }
+
+    .tank-summary { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; line-height: 1.6; margin-bottom: 12px; }
+    .tank-summary .act { color: var(--green); font-weight: 700; }
+    .tank-summary .res { color: var(--cyan); font-weight: 700; }
+    .tank-summary .tot { color: var(--amber); font-weight: 700; }
+
+    .tank-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .tank-card:last-child { margin-bottom: 0; }
+    .tank-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+    .tank-name { font-size: 1.08rem; font-weight: 800; }
+    .tank-meta { color: var(--muted); font-size: 0.86rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
+    .badge {
+      font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; padding: 5px 10px; border-radius: 999px;
+      text-transform: uppercase; border: 1px solid transparent;
+    }
+    .badge.activo { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.35); }
+    .badge.pildora { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.35); }
+    .badge.reserva { color: var(--cyan); background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.35); }
+
+    .tank-body { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; align-items: end; }
+    .field label { display: block; font-size: 0.76rem; font-weight: 800; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .tank-input { border-color: rgba(16,185,129,0.55); font-size: 1.35rem; padding: 11px 12px; }
+    .tank-vol { text-align: right; }
+    .tank-vol .lbl { font-size: 0.74rem; font-weight: 800; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .tank-vol .num { font-size: 1.5rem; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; }
+    .tank-vol .num span { font-size: 0.92rem; color: var(--muted); font-weight: 600; }
+    .tank-vol .pct { font-size: 0.86rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .bar { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; margin-top: 12px; }
+    .bar > div { height: 100%; border-radius: 999px; transition: width 0.15s ease; }
+
+    .params-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .spm-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .spm-box span { font-size: 0.82rem; color: var(--muted); line-height: 1.25; }
+    .spm-box strong { font-size: 1.15rem; color: var(--cyan); margin-top: 4px; }
+
+    .metric-card { text-align: left; }
+    .metric-card .m-lbl { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; color: var(--amber); text-transform: uppercase; }
+    .metric-card .m-big { font-size: 2.2rem; font-weight: 800; margin: 6px 0; font-variant-numeric: tabular-nums; }
+    .metric-card .m-big span { font-size: 1.1rem; color: var(--muted); font-weight: 600; }
+    .metric-row { display: flex; justify-content: space-between; gap: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 1rem; }
+
+    .seg-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .seg-table th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--border); }
+    .seg-table td { padding: 10px 4px; border-bottom: 1px solid rgba(148,163,184,0.14); vertical-align: middle; }
+    .regime { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font-weight: 800; font-size: 0.78rem; }
+    .regime.T { background: rgba(245,158,11,0.2); color: var(--amber); }
+    .regime.L { background: rgba(16,185,129,0.2); color: var(--green); }
+
+    .sub-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .sub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .mini-btn { padding: 5px 10px; font-size: 0.78rem; border-radius: 9px; }
+    .ok-txt { color: var(--green); }
+    .warn-txt { color: var(--amber); }
+    .err-txt { color: var(--red); }
+
+    .hidden { display: none; }
+    .cfg-row { display: grid; grid-template-columns: 1.2fr 0.8fr 0.8fr 0.9fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .cfg-row input, .cfg-row select { font-size: 0.9rem; padding: 8px; }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; min-height: 110px; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px;
+      font-weight: 700; font-size: 0.88rem; z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HEADER -->
+  <section class="card">
+    <div class="brand">
+      <div class="brand-icon">✳️</div>
+      <div>
+        <h1>Fluidos de Perforación</h1>
+        <p>Lodos base agua · Unidades de campo (ppg, ft, in, bbl, GPM, psi)</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" onclick="loadTypicalExample()">↻ Cargar ejemplo típico</button>
+      <button class="pill-btn" onclick="resetAll()">▤ Reiniciar</button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Cambiar tema">☀️</button>
+    </div>
+  </section>
+
+  <!-- KPI 2x2 -->
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="dot" id="ecdDot"></div>
+      <div class="k-label">ECD ACTUAL</div>
+      <div class="k-val amber-txt" id="kpiEcd">-- <span>ppg</span></div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">POZO (C/SARTA)</div>
+      <div class="k-val cyan-txt" id="kpiWell">-- <span>bbl</span></div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">TANQUES ACTIVOS</div>
+      <div class="k-val green-txt" id="kpiActiveTanks">-- <span>bbl</span></div>
+    </div>
+    <div class="kpi amber-card">
+      <div class="k-label">TOTAL CIRCULANTE</div>
+      <div class="k-val amber-txt" id="kpiCirculating">-- <span>bbl</span></div>
+    </div>
+  </section>
+
+  <!-- MODE SWITCH -->
+  <section class="mode-grid">
+    <button id="btnOp" class="mode-btn active-green" onclick="setMode('op')">
+      <span>✎</span>
+      <span>OPERACIÓN DIARIA (Dinámico)</span>
+    </button>
+    <button id="btnCfg" class="mode-btn" onclick="setMode('cfg')">
+      <span>🔒</span>
+      <span>CONFIGURACIÓN FIJA (Seguro)</span>
+    </button>
+  </section>
+
+  <!-- SAFE BANNER -->
+  <section class="safe-banner">
+    <div>
+      <strong>Modo Seguro de Turno:</strong>
+      <span>Las capacidades, alturas de tanques, revestidor y sarta están protegidas en solo lectura.</span>
+    </div>
+    <button class="link-btn" onclick="setMode('cfg')">Editar fijos</button>
+  </section>
+
+  <!-- OPERACIÓN DIARIA -->
+  <div id="viewOp" style="display:flex;flex-direction:column;gap:12px;">
+    <section class="card">
+      <h2 class="sec-title">1. Medición de tanques — solo pulgadas vacías (ullage)</h2>
+      <div class="tank-summary" id="tankSummary"></div>
+      <div id="tanksContainer"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec-title amber">2. Parámetros dinámicos del turno (fluido, bombeo y profundidad)</h2>
+      <div class="params-grid">
+        <div class="field"><label>Densidad MW (ppg)</label><input type="number" step="0.1" id="mw" oninput="recalc()"></div>
+        <div class="field"><label>Visc. Plástica PV (cP)</label><input type="number" step="1" id="pv" oninput="recalc()"></div>
+        <div class="field"><label>Punto Cedente YP (lb/100ft²)</label><input type="number" step="1" id="yp" oninput="recalc()"></div>
+        <div class="field"><label>Caudal (GPM)</label><input type="number" step="5" id="gpm" oninput="recalc()"></div>
+        <div class="field"><label>Profundidad Actual MD (ft)</label><input type="number" step="10" id="md" oninput="recalc()"></div>
+        <div class="field"><label>TVD Actual (ft)</label><input type="number" step="10" id="tvd" oninput="recalc()"></div>
+        <div class="field"><label>% Lavado Hoyo Abierto</label><input type="number" step="1" id="wash" oninput="recalc()"></div>
+        <div class="spm-box"><span>SPM equiv. (bomba config.):</span><strong id="spmEquiv">-- SPM</strong></div>
+      </div>
+    </section>
+
+    <section class="card metric-card">
+      <div class="m-lbl">ECD ACTUAL (BINGHAM)</div>
+      <div class="m-big amber-txt" id="binghamEcd">-- <span>ppg</span></div>
+      <div class="metric-row"><span>Incremento ΔMW:</span><strong id="deltaMw" style="color:var(--green)">--</strong></div>
+    </section>
+
+    <section class="card metric-card">
+      <div class="m-lbl" style="color:var(--muted)">ΔP ANULAR TOTAL</div>
+      <div class="m-big" id="dpTotal">-- <span>psi</span></div>
+      <div id="dpStatus" style="font-weight:700;color:var(--red)">--</div>
+    </section>
+
+    <section class="card metric-card">
+      <div class="m-lbl" style="color:var(--cyan)">VOLUMEN EN POZO (C/SARTA)</div>
+      <div class="m-big cyan-txt" id="wellVolBig">-- <span>bbl</span></div>
+      <div class="metric-row"><span>Int: <strong id="volInt">--</strong></span><span>Anular: <strong id="volAnn">--</strong></span></div>
+    </section>
+
+    <section class="card metric-card">
+      <div class="m-lbl" style="color:var(--green)">BOTTOMS UP (RETORNO)</div>
+      <div class="m-big green-txt" id="buStk">-- <span>stk</span></div>
+      <div class="metric-row"><span>Tiempo: <strong id="buTime">--</strong></span><span>Ciclo: <strong id="cycleTime">--</strong></span></div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec-title" style="font-size:0.95rem">Resumen hidráulico por tramo anular (solo lectura)</h2>
+      <div style="overflow-x:auto">
+        <table class="seg-table">
+          <thead>
+            <tr>
+              <th>Tramo anular</th>
+              <th>Geometría (in)</th>
+              <th>Long. (ft)</th>
+              <th>Vel. anular (ft/min)</th>
+              <th>R</th>
+            </tr>
+          </thead>
+          <tbody id="segBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. PREPARACIÓN DE FLUIDOS -->
+    <section class="card">
+      <h2 class="sec-title amber">3. Preparación de fluidos</h2>
+      <div class="params-grid">
+        <div class="field"><label>Volumen a preparar (bbl)</label><input type="number" step="1" min="0" id="prepVol" value="100" oninput="calcPrepAndPills()"></div>
+        <div class="field"><label>Densidad inicial Pᵢ (ppg)</label><input type="number" step="0.01" min="0" id="prepPi" value="8.33" oninput="calcPrepAndPills()"></div>
+        <div class="field"><label>Densidad final Pᶠ (ppg)</label><input type="number" step="0.01" min="0" id="prepPf" value="10.0" oninput="calcPrepAndPills()"></div>
+        <div class="field"><label>Pres. saco Barita (lb)</label><input type="number" step="1" min="0" id="baritaSaco" value="100" placeholder="Requerido" oninput="calcPrepAndPills()"></div>
+        <div class="field" style="grid-column:span 2"><label>Pres. saco CaCO₃ (lb)</label><input type="number" step="1" min="0" id="caco3Saco" value="50" placeholder="Requerido" oninput="calcPrepAndPills()"></div>
+      </div>
+
+      <div class="sub-box">
+        <div class="metric-row" style="font-size:0.92rem;color:var(--text);margin-bottom:4px;">
+          <span><strong>Barita</strong> (sacos)</span>
+          <strong id="outBarita" class="mono amber-txt">—</strong>
+        </div>
+        <div id="outBaritaSacas" class="mono" style="font-size:0.82rem;color:var(--muted);text-align:right;margin-bottom:8px;">—</div>
+        <div class="metric-row" style="font-size:0.92rem;color:var(--text);">
+          <span><strong>CaCO₃ Total</strong> (sacos)</span>
+          <strong id="outCaco3Total" class="mono cyan-txt">—</strong>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-head">
+          <span>Relación CaCO₃ por granulometría (%)</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="prepPctStatus" class="mono ok-txt">Total: 100%</span>
+            <button type="button" class="mini-btn" onclick="setPctPreset('prep')">50/25/25</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div class="field"><label>% 115-120</label><input type="number" step="1" min="0" max="100" id="prepPct115" value="50" oninput="calcPrepAndPills()"></div>
+          <div class="field"><label>% 70-75</label><input type="number" step="1" min="0" max="100" id="prepPct70" value="25" oninput="calcPrepAndPills()"></div>
+          <div class="field"><label>% 40-45</label><input type="number" step="1" min="0" max="100" id="prepPct40" value="25" oninput="calcPrepAndPills()"></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="seg-table">
+            <thead>
+              <tr><th>Granulometría</th><th>%</th><th>Sacos</th><th style="text-align:right;">Peso (lb)</th></tr>
+            </thead>
+            <tbody id="prepCaco3Body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-head"><span>Químicos por concentración</span><span class="mono" style="font-size:0.78rem;color:var(--muted);">(Conc. × Vol) / Pres.</span></div>
+        <div style="overflow-x:auto">
+          <table class="seg-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th style="width:76px;">Conc.</th>
+                <th style="width:76px;">Pres.</th>
+                <th style="text-align:right;">Cantidad</th>
+              </tr>
+            </thead>
+            <tbody id="chemBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FORMULACIÓN DE PÍLDORAS (CaCO3) -->
+    <section class="card">
+      <h2 class="sec-title cyan">4. Formulación de píldoras (CaCO₃)</h2>
+      <div class="params-grid">
+        <div class="field"><label>Volumen píldora (bbl)</label><input type="number" step="1" min="0" id="pillVol" value="50" oninput="calcPrepAndPills()"></div>
+        <div class="field"><label>Pres. saco CaCO₃ (lb)</label><input type="number" step="1" min="0" id="pillSaco" value="50" placeholder="Requerido" oninput="calcPrepAndPills()"></div>
+        <div class="field"><label>Densidad inicial Pᵢ (ppg)</label><input type="number" step="0.01" min="0" id="pillPi" value="8.33" oninput="calcPrepAndPills()"></div>
+        <div class="field"><label>Densidad final Pᶠ (ppg)</label><input type="number" step="0.01" min="0" id="pillPf" value="9.0" oninput="calcPrepAndPills()"></div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-head">
+          <span>Distribución de granulometría (%)</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="pillPctStatus" class="mono ok-txt">Total: 100%</span>
+            <button type="button" class="mini-btn" onclick="setPctPreset('pill')">50/25/25</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div class="field"><label>% 115-120</label><input type="number" step="1" min="0" max="100" id="pillPct115" value="50" oninput="calcPrepAndPills()"></div>
+          <div class="field"><label>% 70-75</label><input type="number" step="1" min="0" max="100" id="pillPct70" value="25" oninput="calcPrepAndPills()"></div>
+          <div class="field"><label>% 40-45</label><input type="number" step="1" min="0" max="100" id="pillPct40" value="25" oninput="calcPrepAndPills()"></div>
+        </div>
+        <div class="metric-row" style="font-size:0.95rem;color:var(--text);margin-bottom:8px;">
+          <span><strong>Total sacos píldora</strong></span>
+          <strong id="pillTotalSacos" class="mono amber-txt">—</strong>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="seg-table">
+            <thead>
+              <tr><th>Granulometría</th><th>%</th><th>Sacos</th><th style="text-align:right;">Peso (lb)</th></tr>
+            </thead>
+            <tbody id="pillBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CONFIGURACIÓN FIJA -->
+  <section id="viewCfg" class="card hidden">
+    <h2 class="sec-title amber">Configuración fija (geometría, bomba y tanques)</h2>
+    <div class="params-grid" style="margin-bottom:14px">
+      <div class="field"><label>Zapato Casing (ft)</label><input type="number" id="shoeMd" oninput="syncCfg()"></div>
+      <div class="field"><label>ID Casing (in)</label><input type="number" step="0.001" id="csgId" oninput="syncCfg()"></div>
+      <div class="field"><label>Hoyo Abierto (in)</label><input type="number" step="0.001" id="ohDia" oninput="syncCfg()"></div>
+      <div class="field"><label>OD Drill Pipe (in)</label><input type="number" step="0.01" id="dpOd" oninput="syncCfg()"></div>
+      <div class="field"><label>ID Drill Pipe (in)</label><input type="number" step="0.01" id="dpId" oninput="syncCfg()"></div>
+      <div class="field"><label>OD BHA / DC (in)</label><input type="number" step="0.01" id="bhaOd" oninput="syncCfg()"></div>
+      <div class="field"><label>ID BHA / DC (in)</label><input type="number" step="0.01" id="bhaId" oninput="syncCfg()"></div>
+      <div class="field"><label>Longitud BHA (ft)</label><input type="number" id="bhaLen" oninput="syncCfg()"></div>
+      <div class="field"><label>Bomba (bbl/stk)</label><input type="number" step="0.001" id="pumpBblStk" oninput="syncCfg()"></div>
+    </div>
+
+    <h3 style="margin:0 0 8px;font-size:0.95rem">Tanques</h3>
+    <div id="cfgTanks"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button onclick="addTankCfg()">+ Agregar tanque</button>
+      <button onclick="exportJson()">Exportar JSON</button>
+      <button onclick="importJson()">Importar JSON</button>
+    </div>
+    <textarea id="jsonArea" style="margin-top:10px" placeholder="Respaldo JSON..."></textarea>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'fluidos_perf_v2';
+const DEFAULT_DATA = {
+  theme: 'dark',
+  mw: 10.2, pv: 18, yp: 14, gpm: 420, md: 6500, tvd: 5800, wash: 10,
+  shoeMd: 3800, csgId: 8.84, ohDia: 8.50, dpOd: 5.0, dpId: 4.276, bhaOd: 6.5, bhaId: 2.812, bhaLen: 700,
+  pumpBblStk: 0.113,
+  tanks: [
+    { name: 'Activo 1', type: 'ACTIVO', cap: 300, height: 108, ullage: 24 },
+    { name: 'Activo 2', type: 'ACTIVO', cap: 300, height: 108, ullage: 28 },
+    { name: 'Activo 3', type: 'ACTIVO', cap: 250, height: 96, ullage: 40 },
+    { name: 'Succión', type: 'ACTIVO', cap: 250, height: 96, ullage: 18 },
+    { name: 'Píldora', type: 'PÍLDORA', cap: 150, height: 96, ullage: 48 },
+    { name: 'Reserva', type: 'RESERVA', cap: 400, height: 120, ullage: 36 }
+  ]
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) } : structuredClone(DEFAULT_DATA);
+  } catch { return structuredClone(DEFAULT_DATA); }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  save();
+}
+function setMode(mode) {
+  const isOp = mode === 'op';
+  document.getElementById('viewOp').classList.toggle('hidden', !isOp);
+  document.getElementById('viewCfg').classList.toggle('hidden', isOp);
+  document.getElementById('btnOp').classList.toggle('active-green', isOp);
+  document.getElementById('btnCfg').classList.toggle('active-green', !isOp);
+  if (!isOp) renderCfgTanks();
+}
+function loadTypicalExample() {
+  state = { ...structuredClone(DEFAULT_DATA), theme: state.theme };
+  save(); bindAll(); renderTanks(); recalc(); toast('Ejemplo típico cargado');
+}
+function resetAll() {
+  state.tanks.forEach(t => t.ullage = t.height);
+  state.gpm = 0;
+  save(); bindAll(); renderTanks(); recalc(); toast('Valores reiniciados');
+}
+function bindAll() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  ['mw','pv','yp','gpm','md','tvd','wash','shoeMd','csgId','ohDia','dpOd','dpId','bhaOd','bhaId','bhaLen','pumpBblStk'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = state[id];
+  });
+}
+function syncCfg() {
+  ['shoeMd','csgId','ohDia','dpOd','dpId','bhaOd','bhaId','bhaLen','pumpBblStk'].forEach(id => {
+    state[id] = parseFloat(document.getElementById(id).value) || 0;
+  });
+  save(); recalc();
+}
+function renderTanks() {
+  const box = document.getElementById('tanksContainer');
+  box.innerHTML = state.tanks.map((t, i) => {
+    const h = Math.max(1, t.height);
+    const fill = Math.max(0, h - t.ullage);
+    const vol = t.cap * (fill / h);
+    const pct = Math.round((fill / h) * 100);
+    const cls = t.type === 'PÍLDORA' ? 'pildora' : (t.type === 'RESERVA' ? 'reserva' : 'activo');
+    const barColor = t.type === 'PÍLDORA' ? 'var(--amber)' : (t.type === 'RESERVA' ? 'var(--cyan)' : 'var(--green)');
+    return `
+      <div class="tank-card">
+        <div class="tank-head">
+          <div>
+            <div class="tank-name">${esc(t.name)}</div>
+            <div class="tank-meta">${t.cap} bbl · Alt: ${t.height}"</div>
+          </div>
+          <span class="badge ${cls}">${esc(t.type)}</span>
+        </div>
+        <div class="tank-body">
+          <div class="field">
+            <label>PULGADAS VACÍAS (IN)</label>
+            <input class="tank-input" type="number" step="0.5" min="0" max="${t.height}" value="${t.ullage}" oninput="onUllage(${i}, this.value)">
+          </div>
+          <div class="tank-vol">
+            <div class="lbl">ACTUAL</div>
+            <div class="num" id="tvol-${i}">${vol.toFixed(1)} <span>bbl</span></div>
+            <div class="pct" id="tpct-${i}">(${pct}%)</div>
+          </div>
+        </div>
+        <div class="bar"><div id="tbar-${i}" style="width:${pct}%;background:${barColor}"></div></div>
+      </div>`;
+  }).join('');
+}
+function onUllage(i, val) {
+  const t = state.tanks[i];
+  const u = Math.min(Math.max(0, parseFloat(val) || 0), t.height);
+  t.ullage = u;
+  save();
+  const fill = Math.max(0, t.height - u);
+  const vol = t.cap * (fill / Math.max(1, t.height));
+  const pct = Math.round((fill / Math.max(1, t.height)) * 100);
+  document.getElementById('tvol-' + i).innerHTML = ${vol.toFixed(1)} <span>bbl</span>;
+  document.getElementById('tpct-' + i).textContent = (${pct}%);
+  document.getElementById('tbar-' + i).style.width = ${pct}%;
+  recalc();
+}
+function renderCfgTanks() {
+  const el = document.getElementById('cfgTanks');
+  el.innerHTML = state.tanks.map((t, i) => `
+    <div class="cfg-row">
+      <input value="${esc(t.name)}" oninput="state.tanks[${i}].name=this.value;save();renderTanks()">
+      <input type="number" value="${t.cap}" oninput="state.tanks[${i}].cap=+this.value||0;save();renderTanks();recalc()">
+      <input type="number" value="${t.height}" oninput="state.tanks[${i}].height=+this.value||1;save();renderTanks();recalc()">
+      <select onchange="state.tanks[${i}].type=this.value;save();renderTanks();recalc()">
+        <option ${t.type==='ACTIVO'?'selected':''}>ACTIVO</option>
+        <option ${t.type==='PÍLDORA'?'selected':''}>PÍLDORA</option>
+        <option ${t.type==='RESERVA'?'selected':''}>RESERVA</option>
+      </select>
+      <button onclick="state.tanks.splice(${i},1);save();renderCfgTanks();renderTanks();recalc()">✕</button>
+    </div>
+  `).join('');
+}
+function addTankCfg() {
+  state.tanks.push({ name: 'Tanque ' + (state.tanks.length + 1), type: 'ACTIVO', cap: 250, height: 96, ullage: 36 });
+  save(); renderCfgTanks(); renderTanks(); recalc();
+}
+function exportJson() { document.getElementById('jsonArea').value = JSON.stringify(state, null, 2); toast('JSON generado'); }
+function importJson() {
+  try {
+    state = { ...structuredClone(DEFAULT_DATA), ...JSON.parse(document.getElementById('jsonArea').value) };
+    save(); bindAll(); renderTanks(); renderCfgTanks(); recalc(); toast('JSON cargado');
+  } catch { toast('JSON inválido'); }
+}
+function calcSeg(name, len, hole, pipe, mw, pv, yp, gpm) {
+  if (len <= 0 || hole <= pipe) {
+    return { name, geom: ${hole.toFixed(2)} / ${pipe.toFixed(2)}, len: 0, vel: 0, reg: 'L', dp: 0 };
+  }
+  const vel = (24.5 * gpm) / (hole * hole - pipe * pipe); // ft/min
+  const dh = hole - pipe; // in
+
+  // Viscosidad efectiva / Reynolds aproximado para flujo anular
+  const muEff = pv + (6.65 * yp * dh) / Math.max(0.1, vel);
+  const re = (928 * mw * vel * dh) / Math.max(0.1, muEff);
+  const reg = re > 2100 ? 'T' : 'L';
+
+  // Régimen laminar (Bingham Plastic)
+  const dpLam = ((pv * vel) / (1000 * dh * dh) + yp / (200 * dh)) * len;
+
+  // Régimen turbulento (correlación de campo corregida)
+  const dpTurb = (Math.pow(mw, 0.75) * Math.pow(vel, 1.75) * Math.pow(pv, 0.25) * len) / (1200000 * Math.pow(dh, 1.25));
+
+  const dp = reg === 'T' ? dpTurb : dpLam;
+  return { name, geom: ${hole.toFixed(2)} / ${pipe.toFixed(2)}, len, vel, reg, dp };
+}
+function recalc() {
+  ['mw','pv','yp','gpm','md','tvd','wash'].forEach(id => state[id] = parseFloat(document.getElementById(id).value) || 0);
+  save();
+
+  let activeVol = 0, reserveVol = 0;
+  state.tanks.forEach(t => {
+    const vol = t.cap * (Math.max(0, t.height - t.ullage) / Math.max(1, t.height));
+    if (t.type === 'RESERVA') reserveVol += vol;
+    else activeVol += vol;
+  });
+  const totalSup = activeVol + reserveVol;
+  document.getElementById('tankSummary').innerHTML =
+    <span class="act">Activos: ${activeVol.toFixed(1)} bbl</span> &nbsp;<span class="res">Reserva: ${reserveVol.toFixed(1)} bbl</span><br><span class="tot">Total Sup.: ${totalSup.toFixed(1)} bbl</span>;
+
+  const md = Math.max(0, state.md);
+  const tvd = Math.max(1, state.tvd);
+  const shoe = Math.min(md, Math.max(0, state.shoeMd));
+  const ohLen = Math.max(0, md - shoe);
+  const bhaLen = Math.min(md, Math.max(0, state.bhaLen));
+  const dpLen = Math.max(0, md - bhaLen);
+  const ohEff = state.ohDia * Math.sqrt(1 + Math.max(0, state.wash) / 100);
+
+  const dpInLen = Math.max(0, dpLen);
+  const bhaInLen = bhaLen;
+  const volInt = (dpInLen * state.dpId * state.dpId + bhaInLen * state.bhaId * state.bhaId) / 1029.4;
+
+  const csgDpLen = Math.min(shoe, dpLen);
+  const csgBhaLen = Math.max(0, Math.min(shoe, md) - Math.max(shoe, dpLen));
+  const ohDpLen = Math.max(0, dpLen - shoe);
+  const ohBhaLen = Math.max(0, bhaLen - csgBhaLen);
+
+  const segs = [
+    calcSeg('Revestidor vs DP', csgDpLen, state.csgId, state.dpOd, state.mw, state.pv, state.yp, state.gpm),
+    calcSeg('Hoyo Abierto vs DP', ohDpLen, ohEff, state.dpOd, state.mw, state.pv, state.yp, state.gpm),
+    calcSeg('Hoyo Abierto vs BHA/DC', ohBhaLen, ohEff, state.bhaOd, state.mw, state.pv, state.yp, state.gpm)
+  ];
+  const volAnn =
+    (csgDpLen * Math.max(0, state.csgId*state.csgId - state.dpOd*state.dpOd) +
+     ohDpLen * Math.max(0, ohEff*ohEff - state.dpOd*state.dpOd) +
+     ohBhaLen * Math.max(0, ohEff*ohEff - state.bhaOd*state.bhaOd)) / 1029.4;
+
+  const wellVol = volInt + volAnn;
+  const dpTotal = segs.reduce((a, s) => a + s.dp, 0);
+  const dMw = dpTotal / (0.052 * tvd);
+  const ecd = state.mw + dMw;
+  const circ = activeVol + wellVol;
+
+  const spm = state.pumpBblStk > 0 ? Math.round(state.gpm / (state.pumpBblStk * 42)) : 0;
+  const buMin = state.gpm > 0 ? (volAnn * 42) / state.gpm : 0;
+  const cycMin = state.gpm > 0 ? (wellVol * 42) / state.gpm : 0;
+  const buStk = state.pumpBblStk > 0 ? Math.round(volAnn / state.pumpBblStk) : 0;
+
+  document.getElementById('kpiEcd').innerHTML = ${ecd.toFixed(2)} <span>ppg</span>;
+  document.getElementById('kpiWell').innerHTML = ${wellVol.toFixed(1)} <span>bbl</span>;
+  document.getElementById('kpiActiveTanks').innerHTML = ${activeVol.toFixed(1)} <span>bbl</span>;
+  document.getElementById('kpiCirculating').innerHTML = ${circ.toFixed(1)} <span>bbl</span>;
+  document.getElementById('spmEquiv').textContent = ${spm} SPM;
+
+  document.getElementById('binghamEcd').innerHTML = ${ecd.toFixed(2)} <span>ppg</span>;
+  document.getElementById('deltaMw').textContent = +${dMw.toFixed(2)} ppg;
+  document.getElementById('dpTotal').innerHTML = ${dpTotal.toFixed(1)} <span>psi</span>;
+  const st = document.getElementById('dpStatus');
+  const dot = document.getElementById('ecdDot');
+  if (dMw > 1.2) { st.textContent = 'Estado: Alto (Riesgo pérdidas)'; st.style.color = 'var(--red)'; dot.className = 'dot'; }
+  else if (dMw > 0.5) { st.textContent = 'Estado: Moderado'; st.style.color = 'var(--amber)'; dot.className = 'dot warn'; }
+  else { st.textContent = 'Estado: Normal'; st.style.color = 'var(--green)'; dot.className = 'dot ok'; }
+
+  document.getElementById('wellVolBig').innerHTML = ${wellVol.toFixed(1)} <span>bbl</span>;
+  document.getElementById('volInt').textContent = volInt.toFixed(1);
+  document.getElementById('volAnn').textContent = volAnn.toFixed(1);
+  document.getElementById('buStk').innerHTML = ${buStk.toLocaleString()} <span>stk</span>;
+  document.getElementById('buTime').textContent = ${buMin.toFixed(1)} min;
+  document.getElementById('cycleTime').textContent = ${cycMin.toFixed(1)} min;
+
+  document.getElementById('segBody').innerHTML = segs.map(s => `
+    <tr>
+      <td><strong>${esc(s.name)}</strong></td>
+      <td style="color:var(--cyan);font-family:monospace">${s.geom.replace(' / ', ' /<br>')}</td>
+      <td style="font-family:monospace">${Math.round(s.len).toLocaleString()}</td>
+      <td style="font-family:monospace">${s.vel.toFixed(1)}</td>
+      <td><span class="regime ${s.reg}">${s.reg}</span></td>
+    </tr>
+  `).join('');
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+bindAll();
+renderTanks();
+recalc();
+
+// --- ADICIÓN: PREPARACIÓN DE FLUIDOS Y FORMULACIÓN DE PÍLDORAS ---
+const CHEM_PRODUCTS = [
+  { name: 'Soda Cáustica', conc: 0.5, pres: 55, unit: 'sacos' },
+  { name: 'Cal', conc: 1.0, pres: 50, unit: 'sacos' },
+  { name: 'Goma Xántica', conc: 1.0, pres: 55, unit: 'sacos' },
+  { name: 'PAC', conc: 1.5, pres: 55, unit: 'sacos' },
+  { name: 'Almidón', conc: 2.0, pres: 55, unit: 'sacos' },
+  { name: 'Amina', conc: 0.5, pres: 55, unit: 'sacos' },
+  { name: 'Surfactante', conc: 0.25, pres: 400, unit: 'tambores' }
+];
+
+function getPositivePres(id) {
+  const raw = document.getElementById(id)?.value;
+  if (raw === '' || raw === null || raw === undefined) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function setPctPreset(prefix) {
+  document.getElementById(prefix + 'Pct115').value = 50;
+  document.getElementById(prefix + 'Pct70').value = 25;
+  document.getElementById(prefix + 'Pct40').value = 25;
+  calcPrepAndPills();
+}
+
+function renderGranRows(tbodyId, totalSacos, sacoPres, pcts, validSaco, pctValid) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  const rows = [
+    { gran: '115-120', pct: pcts.p115 },
+    { gran: '70-75', pct: pcts.p70 },
+    { gran: '40-45', pct: pcts.p40 }
+  ];
+  tbody.innerHTML = rows.map(r => {
+    const ok = validSaco && pctValid && totalSacos !== null;
+    const sacos = ok ? totalSacos * (r.pct / 100) : null;
+    const lbs = ok ? sacos * sacoPres : null;
+    return `
+      <tr>
+        <td><strong>${r.gran}</strong></td>
+        <td class="mono">${r.pct.toFixed(0)}%</td>
+        <td class="mono">${sacos === null ? '—' : sacos.toFixed(2)}</td>
+        <td class="mono" style="text-align:right;">${lbs === null ? '—' : lbs.toFixed(1)}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function initChemTable() {
+  const tbody = document.getElementById('chemBody');
+  if (!tbody) return;
+  tbody.innerHTML = CHEM_PRODUCTS.map((p, i) => `
+    <tr>
+      <td><strong>${p.name}</strong></td>
+      <td><input type="number" step="0.05" min="0" value="${p.conc}" data-chem-conc="${i}" style="padding:6px;font-size:0.9rem;" oninput="calcPrepAndPills()"></td>
+      <td><input type="number" step="1" min="0" value="${p.pres}" data-chem-pres="${i}" style="padding:6px;font-size:0.9rem;" oninput="calcPrepAndPills()"></td>
+      <td style="text-align:right;" class="mono" id="chemOut_${i}">—</td>
+    </tr>
+  `).join('');
+}
+
+function calcPrepAndPills() {
+  const vol = Math.max(0, Number(document.getElementById('prepVol')?.value) || 0);
+  const pi = Math.max(0, Number(document.getElementById('prepPi')?.value) || 0);
+  const pf = Math.max(0, Number(document.getElementById('prepPf')?.value) || 0);
+  const baritaPres = getPositivePres('baritaSaco');
+  const caco3Pres = getPositivePres('caco3Saco');
+  const dP = Math.max(0, pf - pi);
+
+  const outBarita = document.getElementById('outBarita');
+  const outBaritaSacas = document.getElementById('outBaritaSacas');
+  if (!baritaPres) {
+    outBarita.textContent = '—';
+    outBarita.className = 'mono err-txt';
+    outBaritaSacas.textContent = 'Ingrese presentación de saco';
+  } else if (35 - pf <= 0) {
+    outBarita.textContent = 'Pᶠ ≥ 35';
+    outBarita.className = 'mono err-txt';
+    outBaritaSacas.textContent = 'No aplicable';
+  } else {
+    const sacosB = (1470 * dP * vol) / ((35 - pf) * baritaPres);
+    outBarita.textContent = ${sacosB.toFixed(1)} sacos;
+    outBarita.className = 'mono amber-txt';
+    outBaritaSacas.textContent = ${(sacosB / 33).toFixed(2)} sacas (33 sacos/saca);
+  }
+
+  const p115 = Math.max(0, Number(document.getElementById('prepPct115')?.value) || 0);
+  const p70 = Math.max(0, Number(document.getElementById('prepPct70')?.value) || 0);
+  const p40 = Math.max(0, Number(document.getElementById('prepPct40')?.value) || 0);
+  const sumPrep = p115 + p70 + p40;
+  const validPrepPct = Math.abs(sumPrep - 100) < 0.01;
+  const prepStatus = document.getElementById('prepPctStatus');
+  prepStatus.textContent = Total: ${sumPrep.toFixed(0)}%;
+  prepStatus.className = mono ${validPrepPct ? 'ok-txt' : 'warn-txt'};
+
+  const outCaco3Total = document.getElementById('outCaco3Total');
+  let totalSacosCaco3 = null;
+  if (!caco3Pres) {
+    outCaco3Total.textContent = '—';
+    outCaco3Total.className = 'mono err-txt';
+  } else if (22.5 - pf <= 0) {
+    outCaco3Total.textContent = 'Pᶠ ≥ 22.5';
+    outCaco3Total.className = 'mono err-txt';
+  } else {
+    totalSacosCaco3 = (945 * dP * vol) / ((22.5 - pf) * caco3Pres);
+    outCaco3Total.textContent = ${totalSacosCaco3.toFixed(1)} sacos;
+    outCaco3Total.className = 'mono cyan-txt';
+  }
+
+  renderGranRows('prepCaco3Body', totalSacosCaco3, caco3Pres, { p115, p70, p40 }, Boolean(caco3Pres), validPrepPct);
+
+  CHEM_PRODUCTS.forEach((p, i) => {
+    const conc = Math.max(0, Number(document.querySelector([data-chem-conc="${i}"])?.value) || 0);
+    const presRaw = document.querySelector([data-chem-pres="${i}"])?.value;
+    const pres = presRaw === '' ? null : Number(presRaw);
+    const out = document.getElementById(chemOut_${i});
+    if (!out) return;
+    if (!pres || pres <= 0) {
+      out.textContent = '—';
+      out.className = 'mono err-txt';
+    } else {
+      out.textContent = ${((conc * vol) / pres).toFixed(2)} ${p.unit};
+      out.className = 'mono';
+    }
+  });
+
+  // Píldoras
+  const pillVol = Math.max(0, Number(document.getElementById('pillVol')?.value) || 0);
+  const pillPi = Math.max(0, Number(document.getElementById('pillPi')?.value) || 0);
+  const pillPf = Math.max(0, Number(document.getElementById('pillPf')?.value) || 0);
+  const pillPres = getPositivePres('pillSaco');
+  const pillDp = Math.max(0, pillPf - pillPi);
+
+  const pp115 = Math.max(0, Number(document.getElementById('pillPct115')?.value) || 0);
+  const pp70 = Math.max(0, Number(document.getElementById('pillPct70')?.value) || 0);
+  const pp40 = Math.max(0, Number(document.getElementById('pillPct40')?.value) || 0);
+  const sumPill = pp115 + pp70 + pp40;
+  const validPillPct = Math.abs(sumPill - 100) < 0.01;
+  const pillStatus = document.getElementById('pillPctStatus');
+  pillStatus.textContent = Total: ${sumPill.toFixed(0)}%;
+  pillStatus.className = mono ${validPillPct ? 'ok-txt' : 'warn-txt'};
+
+  const pillTotalEl = document.getElementById('pillTotalSacos');
+  let totalSacosPill = null;
+  if (!pillPres) {
+    pillTotalEl.textContent = '—';
+    pillTotalEl.className = 'mono err-txt';
+  } else if (22.5 - pillPf <= 0) {
+    pillTotalEl.textContent = 'Pᶠ ≥ 22.5';
+    pillTotalEl.className = 'mono err-txt';
+  } else {
+    totalSacosPill = (945 * pillDp * pillVol) / ((22.5 - pillPf) * pillPres);
+    pillTotalEl.textContent = ${totalSacosPill.toFixed(1)} sacos;
+    pillTotalEl.className = 'mono amber-txt';
+  }
+
+  renderGranRows('pillBody', totalSacosPill, pillPres, { p115: pp115, p70: pp70, p40: pp40 }, Boolean(pillPres), validPillPct);
+}
+
+initChemTable();
+calcPrepAndPills();
+</script>
+<footer style="margin:24px auto 16px;max-width:560px;padding:12px 16px;text-align:center;font-size:12px;color:#9aa4b2;border-top:1px solid rgba(255,255,255,0.08);line-height:1.5;">
+    <div><strong>Creado por:</strong></div>
+    <div>Ing. José Luis Perales</div>
+    <div>Ing. José Soledad</div>
+  </footer>
+</body>
+</html>
