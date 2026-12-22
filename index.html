@@ -667,7 +667,7 @@ function recalc() {
   });
   const totalSup = activeVol + reserveVol;
   document.getElementById('tankSummary').innerHTML =
-    <span class="act">Activos: ${activeVol.toFixed(1)} bbl</span> &nbsp;<span class="res">Reserva: ${reserveVol.toFixed(1)} bbl</span><br><span class="tot">Total Sup.: ${totalSup.toFixed(1)} bbl</span>;
+    `<span class="act">Activos: ${activeVol.toFixed(1)} bbl</span> &nbsp;<span class="res">Reserva: ${reserveVol.toFixed(1)} bbl</span><br><span class="tot">Total Sup.: ${totalSup.toFixed(1)} bbl</span>`;
 
   const md = Math.max(0, state.md);
   const tvd = Math.max(1, state.tvd);
@@ -707,27 +707,27 @@ function recalc() {
   const cycMin = state.gpm > 0 ? (wellVol * 42) / state.gpm : 0;
   const buStk = state.pumpBblStk > 0 ? Math.round(volAnn / state.pumpBblStk) : 0;
 
-  document.getElementById('kpiEcd').innerHTML = ${ecd.toFixed(2)} <span>ppg</span>;
-  document.getElementById('kpiWell').innerHTML = ${wellVol.toFixed(1)} <span>bbl</span>;
-  document.getElementById('kpiActiveTanks').innerHTML = ${activeVol.toFixed(1)} <span>bbl</span>;
-  document.getElementById('kpiCirculating').innerHTML = ${circ.toFixed(1)} <span>bbl</span>;
-  document.getElementById('spmEquiv').textContent = ${spm} SPM;
+  document.getElementById('kpiEcd').innerHTML = `${ecd.toFixed(2)} <span>ppg</span>`;
+  document.getElementById('kpiWell').innerHTML = `${wellVol.toFixed(1)} <span>bbl</span>`;
+  document.getElementById('kpiActiveTanks').innerHTML = `${activeVol.toFixed(1)} <span>bbl</span>`;
+  document.getElementById('kpiCirculating').innerHTML = `${circ.toFixed(1)} <span>bbl</span>`;
+  document.getElementById('spmEquiv').textContent = `${spm} SPM`;
 
-  document.getElementById('binghamEcd').innerHTML = ${ecd.toFixed(2)} <span>ppg</span>;
-  document.getElementById('deltaMw').textContent = +${dMw.toFixed(2)} ppg;
-  document.getElementById('dpTotal').innerHTML = ${dpTotal.toFixed(1)} <span>psi</span>;
+  document.getElementById('binghamEcd').innerHTML = `${ecd.toFixed(2)} <span>ppg</span>`;
+  document.getElementById('deltaMw').textContent = `+${dMw.toFixed(2)} ppg`;
+  document.getElementById('dpTotal').innerHTML = `${dpTotal.toFixed(1)} <span>psi</span>`;
   const st = document.getElementById('dpStatus');
   const dot = document.getElementById('ecdDot');
   if (dMw > 1.2) { st.textContent = 'Estado: Alto (Riesgo pérdidas)'; st.style.color = 'var(--red)'; dot.className = 'dot'; }
   else if (dMw > 0.5) { st.textContent = 'Estado: Moderado'; st.style.color = 'var(--amber)'; dot.className = 'dot warn'; }
   else { st.textContent = 'Estado: Normal'; st.style.color = 'var(--green)'; dot.className = 'dot ok'; }
 
-  document.getElementById('wellVolBig').innerHTML = ${wellVol.toFixed(1)} <span>bbl</span>;
+  document.getElementById('wellVolBig').innerHTML = `${wellVol.toFixed(1)} <span>bbl</span>`;
   document.getElementById('volInt').textContent = volInt.toFixed(1);
   document.getElementById('volAnn').textContent = volAnn.toFixed(1);
-  document.getElementById('buStk').innerHTML = ${buStk.toLocaleString()} <span>stk</span>;
-  document.getElementById('buTime').textContent = ${buMin.toFixed(1)} min;
-  document.getElementById('cycleTime').textContent = ${cycMin.toFixed(1)} min;
+  document.getElementById('buStk').innerHTML = `${buStk.toLocaleString()} <span>stk</span>`;
+  document.getElementById('buTime').textContent = `${buMin.toFixed(1)} min`;
+  document.getElementById('cycleTime').textContent = `${cycMin.toFixed(1)} min`;
 
   document.getElementById('segBody').innerHTML = segs.map(s => `
     <tr>
