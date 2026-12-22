@@ -602,9 +602,9 @@ function onUllage(i, val) {
   const fill = Math.max(0, t.height - u);
   const vol = t.cap * (fill / Math.max(1, t.height));
   const pct = Math.round((fill / Math.max(1, t.height)) * 100);
-  document.getElementById('tvol-' + i).innerHTML = ${vol.toFixed(1)} <span>bbl</span>;
-  document.getElementById('tpct-' + i).textContent = (${pct}%);
-  document.getElementById('tbar-' + i).style.width = ${pct}%;
+  document.getElementById('tvol-' + i).innerHTML = `${vol.toFixed(1)} <span>bbl</span>`;
+  document.getElementById('tpct-' + i).textContent = `(${pct}%)`;
+  document.getElementById('tbar-' + i).style.width = `${pct}%`;
   recalc();
 }
 function renderCfgTanks() {
