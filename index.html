@@ -826,9 +826,9 @@ function calcPrepAndPills() {
     outBaritaSacas.textContent = 'No aplicable';
   } else {
     const sacosB = (1470 * dP * vol) / ((35 - pf) * baritaPres);
-    outBarita.textContent = ${sacosB.toFixed(1)} sacos;
+    outBarita.textContent = `${sacosB.toFixed(1)} sacos`;
     outBarita.className = 'mono amber-txt';
-    outBaritaSacas.textContent = ${(sacosB / 33).toFixed(2)} sacas (33 sacos/saca);
+    outBaritaSacas.textContent = `${(sacosB / 33).toFixed(2)} sacas (33 sacos/saca)`;
   }
 
   const p115 = Math.max(0, Number(document.getElementById('prepPct115')?.value) || 0);
@@ -837,8 +837,8 @@ function calcPrepAndPills() {
   const sumPrep = p115 + p70 + p40;
   const validPrepPct = Math.abs(sumPrep - 100) < 0.01;
   const prepStatus = document.getElementById('prepPctStatus');
-  prepStatus.textContent = Total: ${sumPrep.toFixed(0)}%;
-  prepStatus.className = mono ${validPrepPct ? 'ok-txt' : 'warn-txt'};
+  prepStatus.textContent = `Total: ${sumPrep.toFixed(0)}%`;
+  prepStatus.className = `mono ${validPrepPct ? 'ok-txt' : 'warn-txt'}`;
 
   const outCaco3Total = document.getElementById('outCaco3Total');
   let totalSacosCaco3 = null;
